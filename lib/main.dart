@@ -5,83 +5,70 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(debugShowCheckedModeBanner: false, home: FirstPage());
-  }
-}
-
-class FirstPage extends StatefulWidget {
-  @override
-  _FirstPageState createState() => _FirstPageState();
-}
-
-class _FirstPageState extends State<FirstPage> {
-  TextEditingController text1 = TextEditingController();
-  TextEditingController text2 = TextEditingController();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text("TextField Task")),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          children: [
-            TextField(
-              controller: text1,
-              decoration: InputDecoration(labelText: "الحقل الأول"),
-            ),
-
-            SizedBox(height: 20),
-
-            TextField(
-              controller: text2,
-              decoration: InputDecoration(labelText: "الحقل الثاني"),
-            ),
-
-            SizedBox(height: 20),
-
-            ElevatedButton(
-              onPressed: () {
-                text2.text = text1.text; // نسخ النص
-              },
-              child: Text("ضع النص في الحقل الثاني"),
-            ),
-
-            SizedBox(height: 20),
-
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => SecondPage(data: text1.text),
-                  ),
-                );
-              },
-              child: Text("انتقال إلى صفحة أخرى"),
-            ),
-          ],
-        ),
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+        fontFamily: 'Amiri',
+        visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
+      builder: (context, child) {
+        return Directionality(textDirection: TextDirection.rtl, child: child!);
+      },
+      home: const HomePage(),
     );
   }
 }
 
-class SecondPage extends StatelessWidget {
-  final String data;
+// صفحة رئيسية تحتوي على BottomNavigationBar
+class HomePage extends StatefulWidget {
+  const HomePage({Key? key}) : super(key: key);
 
-  SecondPage({required this.data});
+  @override
+  _HomePageState createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int _currentIndex = 0;
+
+  // قائمة الصفحات
+  final List<Widget> _pages = [
+    const Center(
+      child: Text('الصفحة الرئيسية', style: TextStyle(fontSize: 24)),
+    ),
+    const Center(child: Text('صفحة البحث', style: TextStyle(fontSize: 24))),
+    const Center(child: Text('صفحة الاعدادات', style: TextStyle(fontSize: 24))),
+    const Center(child: Text('صفحة الحساب', style: TextStyle(fontSize: 24))),
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("الصفحة الثانية")),
-      body: Center(
-        child: Text("النص المستلم: $data", style: TextStyle(fontSize: 24)),
+      body: _pages[_currentIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        type: BottomNavigationBarType.fixed,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'الرئيسية'),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'بحث'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings),
+            label: 'الإعدادات',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.account_circle),
+            label: 'الحساب',
+          ),
+        ],
       ),
     );
   }
